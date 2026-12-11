@@ -1,0 +1,28 @@
+services:
+  api:
+    build: .
+    container_name: todo_api
+    ports:
+      - "8000:8000"
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: sqlite+aiosqlite:///./data/todo.db
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - todo_data:/app/data
+    depends_on:
+      - redis
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: todo_redis
+    command: redis-server --appendonly yes
+    volumes:
+      - redis_data:/data
+    restart: unless-stopped
+
+volumes:
+  todo_data:
+  redis_data:
