@@ -1,4 +1,5 @@
 # To-Do API
+[![To-Do App workflow](https://github.com/Rina-an/ToDo/actions/workflows/main.yml/badge.svg)](https://github.com/Rina-an/ToDo/actions/workflows/main.yml)
 
 Асинхронный backend-сервис для мониторинга списка задач. При каждом изменении в репозитории прогоняются тесты.
 
