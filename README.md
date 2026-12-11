@@ -31,8 +31,8 @@
 
 ## Как запустить проект локально
 
-1. `git clone https://github.com/Rina-an/.git`
-2. Перейти в папку проекта `cd <pwd>/`
+1. `git clone https://github.com/Rina-an/ToDo.git`
+2. Перейти в папку проекта `cd <pwd>/ToDo`
 3. Создать виртуальное окружение `python3 -m venv venv`
 4. Активировать его `source venv/bin/activate`
 5. Установить зависимости `pip install -r requirements.txt`
