@@ -23,7 +23,7 @@ async def test_register_login_me_and_refresh(client):
                                    f"Bearer {tokens['access_token']}",
                                    },)
     assert me.status_code == status.HTTP_200_OK
-    assert me.json()["username"] == "ada"
+    assert me.json()["username"] == "ivan"
     refreshed = await client.post("/api/v1/auth/refresh",
                                   json={"refresh_token":
                                         tokens["refresh_token"]},
