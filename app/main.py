@@ -10,7 +10,6 @@ from app.services.events import close_redis
 
 @asynccontextmanager
 async def lifespan(_: FastAPI):
-    # Create the local database and tables automatically on first launch.
     await init_db()
     yield
     await close_redis()
@@ -19,7 +18,7 @@ async def lifespan(_: FastAPI):
 app = FastAPI(
     title=settings.app_name,
     version="1.0.0",
-    description="Asynchronous task-management API with JWT authentication and duration estimates.",
+    description="Асинхронный ToDo трекер.",
     lifespan=lifespan,
 )
 app.include_router(api_router, prefix="/api/v1")

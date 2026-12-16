@@ -10,26 +10,33 @@ from app.db.session import get_db
 from app.models.category import Category
 from app.models.task import Task, TaskPriority, TaskStatus
 from app.models.user import User
-from app.schemas.task import TaskCreate, TaskPage, TaskRead, TaskStatusUpdate, TaskUpdate
+from app.schemas.task import (TaskCreate,
+                              TaskPage,
+                              TaskRead,
+                              TaskStatusUpdate,
+                              TaskUpdate)
 from app.services.events import publish_event
 
 router = APIRouter()
 
 
 async def _owned_task(task_id: int, user_id: int, db: AsyncSession) -> Task:
-    task = await db.scalar(select(Task).where(Task.id == task_id, Task.owner_id == user_id))
+    task = await db.scalar(select(Task).where(Task.id == task_id,
+                                              Task.owner_id == user_id))
     if task is None:
-        raise HTTPException(status_code=404, detail="Task not found")
+        raise HTTPException(status_code=404,
+                            detail="Задача не найдена")
     return task
 
 
-async def _validate_category(category_id: int | None, user_id: int, db: AsyncSession) -> None:
+async def _validate_category(category_id: int | None,
+                             user_id: int, db: AsyncSession) -> None:
     if category_id is not None:
         category = await db.scalar(select(Category).where(
             Category.id == category_id, Category.owner_id == user_id
         ))
         if category is None:
-            raise HTTPException(status_code=422, detail="Category does not exist")
+            raise HTTPException(status_code=422, detail="Такой категории нет")
 
 
 @router.post("", response_model=TaskRead, status_code=status.HTTP_201_CREATED)
@@ -40,7 +47,8 @@ async def create_task(payload: TaskCreate, db: AsyncSession = Depends(get_db),
     db.add(task)
     await db.commit()
     await db.refresh(task)
-    await publish_event("task.created", {"task_id": task.id, "user_id": user.id})
+    await publish_event("task.created", {"task_id": task.id,
+                                         "user_id": user.id})
     return task
 
 
@@ -49,7 +57,8 @@ async def list_tasks(
     status_filter: TaskStatus | None = Query(default=None, alias="status"),
     category_id: int | None = Query(default=None, gt=0),
     priority: TaskPriority | None = None,
-    sort_by: str = Query(default="created_at", pattern="^(created_at|due_at|priority|title)$"),
+    sort_by: str = Query(default="created_at",
+                         pattern="^(created_at|due_at|priority|title)$"),
     sort_order: str = Query(default="desc", pattern="^(asc|desc)$"),
     page: int = Query(default=1, ge=1),
     size: int = Query(default=20, ge=1, le=100),
@@ -81,7 +90,8 @@ async def get_task(task_id: int, db: AsyncSession = Depends(get_db),
 
 
 @router.patch("/{task_id}", response_model=TaskRead)
-async def update_task(task_id: int, payload: TaskUpdate, db: AsyncSession = Depends(get_db),
+async def update_task(task_id: int, payload: TaskUpdate,
+                      db: AsyncSession = Depends(get_db),
                       user: User = Depends(get_current_user)):
     task = await _owned_task(task_id, user.id, db)
     data = payload.model_dump(exclude_unset=True)
@@ -91,13 +101,15 @@ async def update_task(task_id: int, payload: TaskUpdate, db: AsyncSession = Depe
         setattr(task, field, value)
     await db.commit()
     await db.refresh(task)
-    await publish_event("task.updated", {"task_id": task.id, "user_id": user.id})
+    await publish_event("task.updated", {"task_id": task.id,
+                                         "user_id": user.id})
     return task
 
 
 @router.patch("/{task_id}/status", response_model=TaskRead)
 async def update_task_status(task_id: int, payload: TaskStatusUpdate,
-                             db: AsyncSession = Depends(get_db), user: User = Depends(get_current_user)):
+                             db: AsyncSession = Depends(get_db),
+                             user: User = Depends(get_current_user)):
     task = await _owned_task(task_id, user.id, db)
     now = datetime.now(timezone.utc)
     if payload.status == TaskStatus.in_progress and task.started_at is None:
@@ -111,7 +123,8 @@ async def update_task_status(task_id: int, payload: TaskStatusUpdate,
     task.status = payload.status
     await db.commit()
     await db.refresh(task)
-    await publish_event("task.status_changed", {"task_id": task.id, "status": task.status.value})
+    await publish_event("task.status_changed", {"task_id": task.id,
+                                                "status": task.status.value})
     return task
 
 
@@ -121,4 +134,5 @@ async def delete_task(task_id: int, db: AsyncSession = Depends(get_db),
     task = await _owned_task(task_id, user.id, db)
     await db.delete(task)
     await db.commit()
-    await publish_event("task.deleted", {"task_id": task_id, "user_id": user.id})
+    await publish_event("task.deleted", {"task_id": task_id,
+                                         "user_id": user.id})

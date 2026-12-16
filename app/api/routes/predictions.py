@@ -1,5 +1,3 @@
-from datetime import timezone
-
 from fastapi import APIRouter, Depends, HTTPException, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -19,9 +17,9 @@ async def predict_duration(
     db: AsyncSession = Depends(get_db),
     user: User = Depends(get_current_user)
 ):
-    """Estimate duration from the user's own completed-task history.
+    """Оценка времени по данным юзера.
 
-    Uses a median to reduce the influence of unusually long or short tasks.
+    Используем медианное значение, чтобы избежать влияния длинных отрезков.
     """
     query = select(Task).where(
         Task.owner_id == user.id,
@@ -43,14 +41,15 @@ async def predict_duration(
     if not durations:
         raise HTTPException(
             status_code=404,
-            detail="Not enough completed-task history to make a prediction"
+            detail="Недостаточно данных, чтобы сделать предскащание"
         )
     durations.sort()
     middle = len(durations) // 2
-    median = durations[middle] if len(durations) % 2 else (durations[middle - 1] + durations[middle]) / 2
+    median = durations[middle] if len(durations) % 2 else (
+        durations[middle - 1] + durations[middle]) / 2
     return DurationPrediction(
         predicted_minutes=max(1, round(median)),
         samples_used=len(durations),
-        method="median of the user's completed-task durations",
-        note="This is a statistical baseline, not a trained machine-learning model."
+        method="медиана времени выполнения задач",
+        note="Это значение для бейзлайна."
     )

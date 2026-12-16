@@ -8,7 +8,7 @@ from app.db.base import Base
 
 
 class TaskStatus(str, Enum):
-    pending = "pending"
+    pending = "новый"
     in_progress = "in_progress"
     completed = "completed"
 
